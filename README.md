@@ -10,7 +10,7 @@ Python 표준 라이브러리만으로 만든 파일 기반 콘솔 가계부입�
 | [docs/02-result-report.md](docs/02-result-report.md) | 수행 결과 보고서 (요구사항 충족표, 실행 화면, 테스트 결과) |
 | [docs/03-evaluation-answers.md](docs/03-evaluation-answers.md) | 평가 답변서 (과제 목표 5문항 + 예상 질문) |
 | [docs/04-evaluation-checklist.md](docs/04-evaluation-checklist.md) | 평가항목 체크리스트별 답변과 근거 위치 |
-| [docs/05-demo-guide.md](docs/05-demo-guide.md) | 시연 가이드 (10분 시연 순서, 명령별 기대 출력과 설명 포인트, 리허설 스크립트) |
+| [docs/05-demo-guide.md](docs/05-demo-guide.md) | 시연 가이드 (10분 시연 순서, 명령별 기대 출력과 설명 포인트, 리허설 스크립트), [시연 재생기와 모션 그래픽](#9-시연-재생기와-모션-그래픽) |
 
 ## 1. 실행 방법
 
@@ -334,6 +334,7 @@ budget_app/
   config.py       기본값, 파일 경로
   app.py          객체 조립, 저장 폴더 초기화
 tests/            unittest 기반 단위·통합·E2E 테스트
+demo/             시연 재생기와 모션 그래픽 (앱 실행에는 필요 없음)
 samples/          import 용 예시 CSV
 ```
 
@@ -374,3 +375,47 @@ python -m unittest discover -s tests -t .
 pip install mypy              # 개발 환경에만
 mypy --strict budget_app      # Success: no issues found in 19 source files
 ```
+
+## 9. 시연 재생기와 모션 그래픽
+
+웹에서 바로 보기: [시연 재생기](https://newids.github.io/codyssey-b2-1/) · [영상 플레이어](https://newids.github.io/codyssey-b2-1/video/) · [영상(mp4, 2분 3초, 한국어 나레이션)](https://newids.github.io/codyssey-b2-1/video/walkthrough.mp4)
+
+| 파일 | 내용 |
+| --- | --- |
+| [demo/player/index.html](demo/player/index.html) | 시연 가이드의 9단계를 한 단계씩 재생합니다. 터미널 출력, 저장 파일의 변화, 일을 맡은 함수, 말할 포인트, 평가항목 번호를 함께 보여 줍니다 |
+| [demo/video/index.html](demo/video/index.html) | 과제를 수행한 과정과 결과를 담은 2분짜리 모션 그래픽입니다. 이 페이지는 소리를 내지 않으며, 소리는 녹화한 `walkthrough.mp4` 에 들어갑니다 |
+
+두 파일 모두 브라우저로 열면 됩니다. 데이터가 파일 안에 들어 있어 서버가 필요 없고, 글꼴만 인터넷에서 받습니다(없으면 기본 글꼴).
+
+재생기 조작
+
+| 키 | 동작 |
+| --- | --- |
+| Space | 재생, 일시 정지 |
+| ← → | 이전 단계, 다음 단계 |
+| Enter | 다음 명령부터 재생 |
+| 1 ~ 9 | 해당 단계로 이동 |
+
+`명령마다 멈춤` 을 켜면 명령이 끝날 때마다 멈추므로 설명하면서 진행하기 좋습니다.
+
+화면의 명령과 출력은 [시연 가이드](docs/05-demo-guide.md)의 명령을 임시 폴더에서 실제로 실행한 기록입니다(백업 시각과 `--verbose` 소요 시간만 고정값). 앱이나 가이드를 고쳤다면 다시 만듭니다.
+
+```bash
+python -m demo.build                       # 재생기와 모션 그래픽 다시 만들기
+python -m unittest discover -s demo -t .   # 가이드의 기대 출력이 실제 출력과 같은지, 파일이 최신인지 확인
+python demo/video/record_guide.py          # walkthrough.mp4 녹화 (Playwright, numpy, ffmpeg 필요. 내 컴퓨터에서 확인할 때만. --audio 를 붙이면 소리만 교체)
+python demo/video/voiceover.py             # 나레이션 음성 다시 만들기 (대본을 고쳤을 때만, supertonic 필요)
+```
+
+연출은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 레시피 문서 8개를 참고해 `demo/video/shots.js` 에 새로 구현했습니다.
+
+영상 파일 관리
+
+- `walkthrough.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 테스트를 돌리고 영상을 녹화해 배포합니다.
+- 화면과 소리를 만드는 파일이 그대로면 전에 녹화한 영상을 다시 씁니다.
+- `ci/` 로 시작하는 브랜치에 푸시하면 배포하지 않고 녹화까지만 확인합니다.
+
+`walkthrough.mp4` 의 소리
+
+- 배경 음악과 효과음: 외부 음원 없이 `demo/video/sound.py` 가 합성합니다. 효과음 시각은 `cues.js` 가 화면 연출과 같은 값에서 계산합니다.
+- 나레이션: 공개 모델 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)으로 만든 AI 음성입니다. 대본은 `demo/video/voiceover.py` 에 있습니다.

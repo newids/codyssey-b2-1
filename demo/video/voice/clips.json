@@ -1,0 +1,229 @@
+{
+ "model": "supertonic-3",
+ "clips": [
+  {
+   "file": "01.ogg",
+   "text": "터미널에서 쓰는 용돈 기입장입니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.88
+  },
+  {
+   "file": "02.ogg",
+   "text": "만든 과정과 결과를 차례로 보여 드립니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.32
+  },
+  {
+   "file": "03.ogg",
+   "text": "아래 계층부터 아홉 단계로 나눠 만들었습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.773
+  },
+  {
+   "file": "04.ogg",
+   "text": "한 단계가 끝날 때마다 실행해서 확인했습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.685
+  },
+  {
+   "file": "05.ogg",
+   "text": "파이썬 표준 라이브러리만 썼습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.984
+  },
+  {
+   "file": "06.ogg",
+   "text": "없는 날짜를 넣어 보겠습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.715
+  },
+  {
+   "file": "07.ogg",
+   "text": "이유와 힌트를 알려 주고, 날짜만 다시 묻습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.887
+  },
+  {
+   "file": "08.ogg",
+   "text": "여섯 항목이 모두 통과하면,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.75
+  },
+  {
+   "file": "09.ogg",
+   "text": "거래 하나가 파일의 한 줄이 됩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.868
+  },
+  {
+   "file": "10.ogg",
+   "text": "최근 세 건을 보려고, 파일을 한 줄씩 읽습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 3.121
+  },
+  {
+   "file": "11.ogg",
+   "text": "더 최근 거래가 나오면, 가장 오래된 것을 뺍니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 3.256
+  },
+  {
+   "file": "12.ogg",
+   "text": "삼십만 건을 읽어도, 메모리는 백사십칠 킬로바이트면 됩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 4.048
+  },
+  {
+   "file": "13.ogg",
+   "text": "점심값을 만 팔천 원으로 고칩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.278
+  },
+  {
+   "file": "14.ogg",
+   "text": "새 내용은 먼저 임시 파일에 적습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.117
+  },
+  {
+   "file": "15.ogg",
+   "text": "다 쓴 뒤에 원본과 한 번에 바꿉니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.235
+  },
+  {
+   "file": "16.ogg",
+   "text": "도중에 멈춰도, 온전한 파일 하나는 남습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.971
+  },
+  {
+   "file": "17.ogg",
+   "text": "모듈 열아홉 개가 모여 프로그램 하나가 됩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.616
+  },
+  {
+   "file": "18.ogg",
+   "text": "화면, 규칙, 파일을 나눠 서로 덜 얽히게 했습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 3.394
+  },
+  {
+   "file": "19.ogg",
+   "text": "시연 명령을 실제로 실행합니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.887
+  },
+  {
+   "file": "20.ogg",
+   "text": "지출이 예산을 넘자 경고가 나옵니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.162
+  },
+  {
+   "file": "21.ogg",
+   "text": "금액과 메모만 골라 고칩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.739
+  },
+  {
+   "file": "22.ogg",
+   "text": "없는 거래를 지우려 하면, 힌트를 알려 줍니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.796
+  },
+  {
+   "file": "23.ogg",
+   "text": "중복된 행은 건너뜁니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.508
+  },
+  {
+   "file": "24.ogg",
+   "text": "모든 출력이 가이드와 같습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.583
+  },
+  {
+   "file": "25.ogg",
+   "text": "시연을 마친 장부를 가까이서 봅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.083
+  },
+  {
+   "file": "26.ogg",
+   "text": "거래는 한 줄에 하나씩 쌓여 있습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.902
+  },
+  {
+   "file": "27.ogg",
+   "text": "예산과 카테고리는 다른 파일에 둡니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.25
+  },
+  {
+   "file": "28.ogg",
+   "text": "마지막 번호도 적어 둬서, 지운 번호를 다시 쓰지 않습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 3.597
+  },
+  {
+   "file": "29.ogg",
+   "text": "용돈 기입장은 틀린 값을 되묻고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.944
+  },
+  {
+   "file": "30.ogg",
+   "text": "예산을 넘으면 경고하고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.588
+  },
+  {
+   "file": "31.ogg",
+   "text": "꺼도 거래를 기억합니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.264
+  },
+  {
+   "file": "32.ogg",
+   "text": "직접 만든 용돈 기입장이 완성됐습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.344
+  }
+ ]
+}

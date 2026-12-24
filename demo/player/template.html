@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>용돈 기입장 시연 재생기</title>
+<meta name="description" content="budget_app 시연 명령을 한 단계씩 재생하며 터미널 출력과 저장 파일이 바뀌는 과정을 보여 주는 재생기">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bar:#0b4a34;--bg:light-dark(#f7fbf8,#0b1612);--sheet:light-dark(#fff,#11201a);--zone:light-dark(#e6f1ea,#182b23);
+--ink:light-dark(#10231b,#e4f0ea);--mute:light-dark(#4b6358,#9db8ab);--line:light-dark(#bdd5c8,#345246);--rule:light-dark(#dcebe2,#1d3229);
+--main:light-dark(#0b6b47,#6fd3a5);--mainT:light-dark(#cde8da,#1e4636);--onMain:light-dark(#fff,#08160f);
+--in:light-dark(#1b51b8,#93b6ff);--out:light-dark(#b93116,#ff9a80);--outT:light-dark(#fde2da,#4d2217);
+--warn:light-dark(#835000,#f0bd62);--warnT:light-dark(#fbe8c4,#463410);
+--term:#0c1f18;--termInk:#e8f4ee;--termMute:#8fb3a3;
+--sans:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+--mono:"Nanum Gothic Coding","D2Coding",Menlo,Consolas,monospace;--ease:cubic-bezier(.3,.8,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:42px;border-radius:8px}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+#app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+header{min-height:52px;background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:9px 24px}
+header h1{font-size:19px;font-weight:800;line-height:1.3}
+header p{font-size:15px}
+#tags{display:flex;gap:6px;margin-left:auto;align-items:center;font-size:14px}
+#tags b{border:1px solid #ffffff80;border-radius:14px;padding:3px 11px;font-weight:600}
+header a{color:#fff;font-size:14px;text-underline-offset:3px}
+header :focus-visible{outline-color:#fff}
+main{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr);position:relative}
+/* 왼쪽: 터미널과 말할 포인트 */
+#left{display:flex;flex-direction:column;gap:12px;padding:16px 8px 12px 24px}
+#term{flex:1 1 0;min-height:200px;background:var(--term);color:var(--termInk);border-radius:12px;padding:14px 16px;overflow:auto;font:15px/1.45 var(--mono);scrollbar-color:#3c6353 transparent}
+#term div{white-space:pre-wrap;word-break:break-all}
+#term .cmd{font-weight:700;margin-top:12px}#term .cmd:first-of-type{margin-top:0}
+#term .cmd::before{content:"$ ";color:var(--termMute);font-weight:400}
+#term .old{opacity:.62}
+#term .note{color:var(--termMute)}#term .err{color:#ffab93}#term .info{color:#f0c878}#term .log{color:#8fc0ff}#term .typed{color:#8ff0c0;font-weight:700}#term .ok{color:#8ff0c0}
+#term i{font-style:normal;display:inline-block;width:2ch;text-align:center}
+#notes{background:var(--zone);border-radius:12px;padding:12px 16px}
+#notes h2{font-size:14px;font-weight:700;color:var(--mute)}
+#notes li{font-size:15px;line-height:1.45;margin-top:5px;padding-left:15px;position:relative}
+#notes li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:3px;background:var(--main)}
+/* 오른쪽: 지금 일어나는 일 */
+#right{display:flex;flex-direction:column;gap:12px;padding:16px 24px 12px 8px}
+#cap{min-height:62px}
+#cap h2{font-size:23px;font-weight:800;line-height:1.35}
+#cap p{font-size:16px;line-height:1.5;margin-top:3px}
+#layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#layers li{font-size:14px;font-weight:600;line-height:1.3;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;transition:background .25s,color .25s}
+#layers li.on{background:var(--main);border-color:var(--main);color:var(--onMain)}
+#work{background:var(--zone);border-radius:12px;padding:10px 16px 12px}
+#src{font:14px/1.4 var(--mono);color:var(--mute);text-align:right;margin-bottom:-20px}
+#bench{min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.lead{font-size:14px;color:var(--mute);font-weight:600}
+.big{font:700 30px/1.15 var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:14px/1.3 var(--mono);background:var(--sheet);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.chip small{font:500 13px/1.3 var(--sans);color:var(--mute);margin-right:6px}
+.chip.bad{background:var(--outT);border-color:var(--out);color:var(--out);text-decoration:line-through}
+.chip.good{background:var(--mainT);border-color:var(--main)}
+.chip.dup{background:var(--warnT);border-color:var(--warn);color:var(--warn)}
+.chip.bad small{color:inherit}
+.gauge{position:relative;height:26px;background:var(--sheet);border:1px solid var(--line);border-radius:7px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--main);border-radius:6px}
+.gauge i.over{background:var(--out)}
+.gauge u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.nums{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px}
+.nums b{font:700 17px/1.4 var(--mono);margin-left:6px}
+.in{color:var(--in)}.ex{color:var(--out)}
+.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-size:15px;text-align:center}
+.swap>div{border:1px solid var(--line);background:var(--sheet);border-radius:9px;padding:9px;line-height:1.35}
+.swap>div.new{border-color:var(--main);background:var(--mainT)}
+.swap>div.gone{border-style:dashed;color:var(--mute);background:none}
+.swap small{display:block;font:14px/1.4 var(--mono)}
+.json{font:14px/1.45 var(--mono);background:var(--sheet);border:1px solid var(--main);border-radius:8px;padding:8px 11px;word-break:break-all}
+.badge{display:inline-block;border-radius:15px;padding:4px 13px;font-size:15px;font-weight:700;background:var(--main);color:var(--onMain);align-self:flex-start}
+.badge.bad{background:var(--out);color:light-dark(#fff,#2a0d05)}
+/* 장부: 줄 쳐진 종이 위에 거래가 한 줄씩 쌓인다 */
+#book{flex:1 1 0;min-height:200px;position:relative;--row:26px}
+.sheet{position:absolute;inset:0;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 14px;overflow:hidden;display:flex;flex-direction:column}
+.sheet h2{font-size:15px;font-weight:700;line-height:28px;display:flex;justify-content:space-between;gap:12px}
+.sheet h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+.rows{flex:1;font:clamp(12px,calc(var(--row) - 7px),15px)/var(--row) var(--mono);background:repeating-linear-gradient(var(--rule) 0 1px,transparent 1px var(--row));position:relative}
+.tx{display:grid;grid-template-columns:9.5ch 10.5ch 9.5ch 10ch minmax(0,1fr) minmax(0,1.2fr);gap:0 1.2ch;height:var(--row);white-space:nowrap;border-radius:5px;padding:0 6px}
+.tx.h{color:var(--mute);font:clamp(12px,calc(var(--row) - 7px),15px)/var(--row) var(--mono)}
+.tx span{overflow:hidden;text-overflow:ellipsis}.tx .a{text-align:right}
+.tx.hit{background:var(--mainT)}.tx.new{background:var(--mainT)}.tx.chg{background:var(--warnT)}.tx.del{background:var(--outT);color:var(--out);text-decoration:line-through}
+.tx.skip{opacity:.42}
+.empty{position:absolute;inset:0;display:grid;place-items:center;font:500 16px/1.4 var(--sans);color:var(--mute)}
+.temp{inset:26px -8px -8px 26px;border:2px solid var(--main);box-shadow:0 14px 34px #0a2a1c40;z-index:2}
+/* 나머지 파일 */
+#files{border:1px solid var(--line);border-radius:12px;padding:4px 14px;background:var(--sheet)}
+#files li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:10px;font-size:14px;line-height:27px;white-space:nowrap;border-radius:6px;padding:0 6px;margin:0 -6px}
+#files li+li{border-top:1px solid var(--rule)}
+#files b{font:14px/27px var(--mono);color:var(--mute)}
+#files span{overflow:hidden;text-overflow:ellipsis}
+#files li.on{background:var(--mainT)}#files li.on b{color:var(--ink);font-weight:700}
+/* 단계 제목 */
+#intro{position:absolute;inset:0;z-index:5;background:var(--bar);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:32px clamp(20px,6vw,96px);visibility:hidden}
+#intro.show{visibility:visible}
+#intro .k{font-size:18px;font-weight:600}
+#intro h2{font-size:clamp(32px,4.6vw,58px);font-weight:800;line-height:1.15}
+#intro .s{font-size:21px;max-width:32em}
+#intro ol{font:16px/1.75 var(--mono);margin-top:10px;color:#cfe8dc}
+/* 조작부 */
+footer{position:sticky;bottom:0;z-index:8;background:var(--bg);padding:6px 24px 12px;display:grid;gap:6px}
+#time{display:flex;gap:5px}
+#time button{flex:1 1 0;font-size:14px;font-weight:500;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 2px 2px;min-height:40px}
+#time button[aria-current=true]{color:var(--ink);font-weight:700}
+#time i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:5px}
+#time u{display:block;height:8px;border-radius:4px;background:var(--main)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ctl button{border:1px solid var(--line);padding:0 14px;font-size:15px;font-weight:600}
+#ctl button:hover{background:var(--zone)}
+#ctl #play{background:var(--main);border-color:var(--main);color:var(--onMain);min-width:104px;font-weight:700}
+#ctl button[aria-pressed=true]{background:var(--mainT);border-color:var(--main)}
+#count{margin-left:auto;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1100px) and (min-height:680px){#app{height:100%}main{min-height:0}#left,#right{min-height:0}}
+@media(max-width:1400px) and (min-width:1100px){#term{font-size:13px}}
+@media(max-height:860px) and (min-width:1100px){#left,#right{gap:8px;padding-top:10px;padding-bottom:4px}#cap{min-height:54px}#cap h2{font-size:20px}#cap p{font-size:15px;line-height:1.4;margin-top:1px}#work{padding:8px 14px}#bench{min-height:84px;gap:6px}.big{font-size:25px}#files{padding:2px 14px}#files li,#files b{line-height:20px}#notes{padding:8px 14px}#notes li{font-size:14px;margin-top:2px;line-height:1.4}#layers li{padding:3px 8px}.sheet{padding:4px 14px}.sheet h2{line-height:22px}footer{padding-bottom:8px}}
+@media(max-width:1099px){main{display:flex;flex-direction:column}#left{display:contents}#term{margin:12px 16px 0}#notes{order:3;margin:0 16px 20px}#left,#right{padding:12px 16px}#left{padding-bottom:0}#term{flex:none;height:260px}#right{padding-bottom:20px}#book{flex:none;height:390px}footer{padding:6px 16px 10px;border-radius:12px 12px 0 0;box-shadow:0 0 14px #0003}}
+@media(max-width:640px){header{padding:8px 16px}#tags{margin-left:0}.tx{grid-template-columns:9.5ch 10.5ch 9.5ch minmax(0,1fr)}.tx :nth-child(n+5){display:none}#files li{white-space:normal;grid-template-columns:minmax(0,1fr);gap:0}#term{font-size:13px;height:230px}#time button{font-size:0;min-height:30px}#ctl button{padding:0 10px;font-size:14px}#ctl .xs{display:none}.swap{gap:6px}#intro{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>용돈 기입장 시연 재생기</h1><p id="where"></p><div id="tags"></div><a href="../video/index.html">모션 그래픽 보기</a></header>
+<main>
+<section id="left" aria-label="터미널">
+<div id="term" tabindex="0" aria-label="실행한 명령과 출력"></div>
+<div id="notes"><h2>말할 포인트</h2><ul></ul></div>
+</section>
+<section id="right" aria-label="지금 일어나는 일">
+<div id="cap"><h2></h2><p></p></div>
+<ol id="layers" aria-label="일을 맡은 계층"></ol>
+<div id="work"><div id="src"></div><div id="bench"></div></div>
+<div id="book"></div>
+<ul id="files" aria-label="나머지 저장 파일"></ul>
+</section>
+<div id="intro"><span class="k"></span><h2></h2><p class="s"></p><ol></ol></div>
+</main>
+<footer>
+<div id="time" role="group" aria-label="단계 선택"></div>
+<div id="ctl">
+<button id="play">재생</button><button id="prev">이전 단계</button><button id="next">다음 단계</button>
+<button id="prevc" class="xs">이전 명령</button><button id="nextc">다음 명령</button>
+<button id="step" aria-pressed="false" title="명령이 끝날 때마다 멈춥니다">명령마다 멈춤</button>
+<button id="speed" aria-label="재생 속도">속도 1배</button>
+<button id="talk" class="xs" aria-pressed="true">말할 포인트</button><button id="fs" class="xs">전체 화면</button>
+<span id="count"></span>
+</div>
+</footer>
+</div>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+{
+const DATA=/*DATA*/null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const LAYERS=['CLI','서비스','저장소','파일'],SPEEDS=[1,1.5,2,3,.75];
+const READ_MS=80,STEP_MS=1700,ROW_MS=170;
+/* 기록을 화면 단위(frame)로 펼친다. 장마다 첫 화면은 제목이다. */
+const FRAMES=DATA.chapters.flatMap((c,ci)=>[{c,ci,mi:0,intro:true},...c.cmds.flatMap((m,mi)=>m.steps.map((st,si)=>({c,ci,m,mi,st,si,first:!si,last:si===m.steps.length-1})))]);
+FRAMES.forEach((f,i)=>{f.i=i});
+const seenWhy=new Set;FRAMES.forEach(f=>{if(f.intro)return;f.again=seenWhy.has(f.st.why);seenWhy.add(f.st.why)});
+const START=DATA.chapters.map(c=>FRAMES.findIndex(f=>f.c===c));
+let i=0,playing=false,timer=0,pace=0,stepMode=false;
+
+/* ---------- 터미널 ---------- */
+/** 한글을 정확히 2칸으로 고정해 어떤 글꼴에서도 표가 어긋나지 않게 한다 */
+const cells=s=>esc(s).replace(/[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uff60]/g,c=>`<i>${c}</i>`);
+const lineClass=(s,kind)=>/^\[오류\]|^\[힌트\]/.test(s)?'err':/^\[log\]/.test(s)?'log':/^\[(안내|경고|주의)\]/.test(s)?'info':/^\[.*완료\]/.test(s)?'ok':kind==='stderr'?'err':'';
+function output(chunks){let html='',open='';
+  const put=(s,cl)=>{html+=cl?`<span class="${cl}">${cells(s)}</span>`:cells(s)};
+  chunks.forEach(([kind,text])=>{if(kind==='input')return put(text,'typed');
+    text.split(/(?<=\n)/).forEach(line=>put(line,lineClass(line,kind)))});
+  return html?`<div>${html.replace(/\n(<\/span>)?$/,'$1')}</div>`:''}
+function terminal(f){
+  if(f.intro)return $('#term').innerHTML='';
+  const past=f.c.cmds.slice(0,f.mi).map(m=>`<div class="cmd old">${cells(m.line)}</div><div class="old">${output(m.chunks)}</div>`).join('');
+  const alias=f.ci===0?'<div class="note"># b = python -m budget_app --data-dir ./demo-data</div>':'';
+  const exit=f.last&&f.m.line.startsWith('b ')&&f.m.code?`<div class="note">exit=${f.m.code}</div>`:'';
+  $('#term').innerHTML=alias+past+`<div class="cmd" id="now">${cells(f.m.line)}</div>`+output(f.m.chunks.slice(0,f.st.shown))+exit;
+  $('#term').scrollTop=1e6}
+
+/* ---------- 장부와 파일 ---------- */
+const row=(r,cl='')=>`<div class="tx ${cl}" data-id="${r[0]}"><span>${r[0]}</span><span>${r[1]}</span><span>${esc(r[3])}</span><span class="a ${r[2]==='income'?'in':'ex'}">${r[2]==='income'?'+':'-'}${r[4].toLocaleString('ko-KR')}</span><span>${esc(r[5])}</span><span>${esc(r[6])}</span></div>`;
+const HEAD='<div class="tx h"><span>id</span><span>날짜</span><span>카테고리</span><span class="a">금액(원)</span><span>메모</span><span>태그</span></div>';
+/** 두 상태를 비교해 새 줄, 바뀐 줄을 표시한다 */
+function marks(rows,before){const old=new Map(before.map(r=>[r[0],r.join()]));return new Map(rows.map(r=>[r[0],!old.has(r[0])?'new':old.get(r[0])!==r.join()?'chg':'']))}
+const sheet=(title,note,body,cl='')=>`<div class="sheet ${cl}"><h2>${title}<small>${note}</small></h2>${HEAD}<div class="rows">${body}</div></div>`;
+function book(f,s,before){
+  const st=f.st,scan=st.op==='scan'||st.op==='filter',hits=new Set(st.hits||[]),read=new Set(st.ids||[]);
+  const mark=['append','replace'].includes(st.op)?marks(s.tx,before.tx):new Map;
+  const body=s.tx.map(r=>row(r,scan?(hits.has(r[0])?'hit':'skip')+(read.has(r[0])?' read':''):mark.get(r[0])||'')).join('')||'<div class="empty">아직 거래가 없습니다</div>';
+  let html=sheet('transactions.jsonl',`${s.tx.length}줄`,body);
+  if(st.tmp){const change=marks(st.tmp,s.tx),kept=new Set(st.tmp.map(r=>r[0]));
+    html+=sheet('임시 파일',`${st.tmp.length}줄`,s.tx.map(r=>kept.has(r[0])?row(st.tmp.find(n=>n[0]===r[0]),change.get(r[0])):row(r,'del')).join(''),'temp')}
+  $('#book').innerHTML=html}
+/** 마지막 장의 11줄이 늘 들어가도록 줄 높이를 장부 높이에 맞춘다 */
+const MOST=Math.max(...DATA.states.map(s=>s.tx.length));
+function fitRows(){const h=$('#book').clientHeight-($('.sheet h2')?.offsetHeight||28)-20;$('#book').style.setProperty('--row',Math.max(16,Math.min(26,Math.floor(h/(MOST+1))))+'px')}
+addEventListener('resize',fitRows);
+function files(f,s,before){
+  const text=v=>JSON.stringify(v),list=[
+    ['categories.jsonl',s.cats.join(', ')||'비어 있음',text(s.cats)!==text(before.cats)],
+    ['budgets.jsonl',s.budgets.map(([m,a])=>`${m} ${won(a)}`).join(', ')||'비어 있음',text(s.budgets)!==text(before.budgets)],
+    ['recurring.jsonl',s.rules.map(r=>`${r[0]} 매월 ${r[1]}일 ${r[2]} ${won(r[3])} ${r[4]}`).join(', ')||'비어 있음',text(s.rules)!==text(before.rules)],
+    ['meta.jsonl',Object.entries(s.meta).map(([k,v])=>`${k==='transaction'?'마지막 거래 번호':'마지막 규칙 번호'} ${v}`).join(', ')||'비어 있음',text(s.meta)!==text(before.meta)]];
+  const extra=[s.csv&&`${s.csv[0]} ${s.csv[1]}건`,s.backups&&`백업 폴더 ${s.backups}개`].filter(Boolean).join(', ');
+  if(extra)list.push(['그 밖의 파일',extra,text([s.csv,s.backups])!==text([before.csv,before.backups])]);
+  $('#files').innerHTML=list.map(([n,v,on])=>`<li class="${on?'on':''}"><b>${n}</b><span title="${esc(v)}">${esc(v)}</span></li>`).join('')}
+
+/* ---------- 작업대: 단계마다 핵심 하나만 보여 준다 ---------- */
+const chip=(label,value,cl='')=>`<span class="chip ${cl}">${label?`<small>${label}</small>`:''}${esc(value)}</span>`;
+const swap=(a,b,first)=>`<div class="swap"><div class="${first?'':'gone'}">${a}</div><b aria-hidden="true">${first?'':'←'}</b><div class="new">${b}</div></div>`;
+const BENCH={
+  init:()=>`<span class="lead">demo-data 폴더</span><div class="chips">${['transactions','categories','budgets','recurring','meta'].map(n=>chip('',n+'.jsonl','good')).join('')}</div>`,
+  cats:(st,s)=>`<span class="lead">읽은 이름</span><div class="chips">${s.cats.map(n=>chip('',n)).join('')}</div>`,
+  form:st=>`<span class="lead">검증을 통과한 값</span><div class="chips">${st.fields.map(([k,v])=>chip(k,v||'없음',v?'good':'')).join('')}</div>`,
+  reject:st=>`<span class="lead">입력한 값</span><div class="chips">${st.fields.map(([k,v])=>chip(k,v,k===st.bad?'bad':'good')).join('')}</div>`,
+  reserve:st=>`<span class="lead">이번에 쓸 번호</span><span class="big">${st.number}</span>`,
+  append:st=>`<span class="lead">${st.count>1?`추가한 ${st.count}줄 중 마지막 줄`:'추가한 줄'}</span><div class="json">${esc(st.line)}</div>`,
+  scan:(st,s)=>`<span class="lead">읽은 줄 ${st.ids.length} / ${s.tx.length}</span><div class="gauge"><i style="width:${st.ids.length/Math.max(1,s.tx.length)*100}%"></i></div><div class="chips">${st.compare?'<span class="lead">CSV 행과 하나씩 비교합니다</span>':st.hits.length?st.hits.map(h=>chip('',h,'good')).join(''):'<span class="lead">해당하는 거래 없음</span>'}</div>`,
+  filter:()=>`<span class="lead">조건 비교</span><div class="chips">${chip('찾는 타입','income')}${chip('거래의 타입','expense','bad')}</div>`,
+  tmp:st=>swap(`원본<small>${st.file}</small>`,`임시 파일<small>.${st.file}.….tmp</small>`,true),
+  replace:st=>swap('예전 내용',`새 내용<small>${st.file}</small>`),
+  classify:st=>`<span class="lead">CSV 행 분류</span><div class="chips">${[['등록','good'],['잘못된 행','bad'],['이미 있음','dup']].map(([n,c],k)=>chip(n,st.rows[k]+'행',st.rows[k]?c:'')).join('')}</div>`,
+  sum:st=>{const r=st.sum,top=Math.max(r.expense,r.budget)*1.05;return `<div class="nums"><span>수입<b class="in">${won(r.income)}</b></span><span>지출<b class="ex">${won(r.expense)}</b></span><span>잔액<b>${won(r.income-r.expense)}</b></span></div><div class="gauge"><i class="${r.expense>r.budget?'over':''}" style="width:${r.expense/top*100}%"></i><u style="left:${r.budget/top*100}%"></u></div><span class="lead">예산 ${won(r.budget)}, 사용률 ${(r.expense/r.budget*100).toFixed(1)}%</span>`},
+  backup:()=>`<span class="lead">backups/20261028-161808</span><div class="chips">${['transactions','categories','budgets','recurring','meta'].map(n=>chip('',n+'.jsonl','good')).join('')}</div>`,
+  file:()=>`<span class="lead">프로그램 없이 파일을 바로 열었습니다</span><span class="badge">일반 텍스트</span>`,
+  out:st=>`<span class="lead">종료 코드</span><span class="badge ${st.code?'bad':''}">${st.code} ${st.meaning}</span>`};
+
+/* ---------- 움직임 ---------- */
+const go=(e,frames,o={})=>e&&!calm.matches&&e.animate(frames,{duration:480/Math.min(SPEEDS[pace],2),easing:'cubic-bezier(.3,.8,.25,1)',fill:'backwards',...o});
+function motion(f){
+  const v=Math.min(SPEEDS[pace],2),st=f.st;
+  if(f.first)go($('#now'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:Math.min(700,f.m.line.length*16)/v,easing:'steps(24)'});
+  go($('#cap'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260/v});
+  $$('#bench .chip,#bench .big,#bench .json,#bench .badge').forEach((e,k)=>go(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{delay:(120+k*55)/v}));
+  const g=$('#bench .gauge i');if(g)go(g,[{width:0},{width:g.style.width}],{duration:(st.op==='scan'?st.ids.length*ROW_MS:800)/v,easing:st.op==='scan'?'linear':undefined});
+  if(st.op==='scan')$$('#book .tx.read').forEach((e,k)=>{go(e,[{opacity:1,background:'var(--sheet)'},{opacity:1,background:'var(--warnT)',offset:.5},{opacity:e.classList.contains('skip')?.42:1,background:e.classList.contains('hit')?'var(--mainT)':'transparent'}],{delay:k*ROW_MS/v,duration:ROW_MS*2/v,easing:'linear'})});
+  if(st.op==='append')$$('#book .new').forEach((e,k)=>go(e,[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'none'}],{delay:(200+k*110)/v,duration:560/v}));
+  if(st.op==='tmp'&&st.tmp){go($('.temp'),[{opacity:0,transform:'translate(60px,60px)'},{opacity:1,transform:'none'}],{duration:560/v});$$('.temp .rows .tx').forEach((e,k)=>go(e,[{opacity:0},{opacity:1}],{delay:(300+k*90)/v,duration:160/v}))}
+  if(st.op==='replace'&&st.file==='transactions.jsonl')go($('#book .sheet'),[{transform:'translate(26px,26px) scale(1.02)',boxShadow:'0 24px 44px #0a2a1c55'},{transform:'translate(0,-6px) scale(1.02)',boxShadow:'0 24px 44px #0a2a1c55',offset:.65},{transform:'none',boxShadow:'0 0 0 #0a2a1c00'}],{duration:760/v});
+  $$('#files .on').forEach(e=>go(e,[{background:'var(--warnT)'},{background:'var(--mainT)'}],{duration:900/v}))}
+
+/* ---------- 화면 갱신 ---------- */
+function show(n,animate=true){
+  i=Math.max(0,Math.min(FRAMES.length-1,n));
+  const f=FRAMES[i],c=f.c,was=$('#intro').classList.contains('show');
+  $('#where').textContent=`${c.n}. ${c.title}`;
+  $('#tags').innerHTML=`<span>평가항목</span><b>${esc(c.items)}</b><b>${c.duration}</b>`;
+  $('#notes ul').innerHTML=c.points.map(p=>`<li>${esc(p)}</li>`).join('');
+  terminal(f);
+  $('#intro').classList.toggle('show',!!f.intro);
+  if(f.intro){
+    $('#intro .k').textContent=`${c.n}단계, ${c.duration}`;$('#intro h2').textContent=c.title;$('#intro .s').textContent=c.summary;
+    const lines=[...new Set(c.cmds.map(m=>m.line))];$('#intro ol').innerHTML=lines.map(l=>`<li>${esc(l)}</li>`).join('');
+    if(animate)$$('#intro>*').forEach((e,k)=>go(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{delay:k*90}));
+  }else{
+    const st=f.st,s=DATA.states[st.state],prev=FRAMES[i-1],back=prev.intro?FRAMES[i-2]:prev,before=back?DATA.states[back.st.state]:{tx:[],cats:[],budgets:[],rules:[],meta:{},csv:null,backups:0};
+    $('#cap h2').textContent=st.cap;$('#cap p').textContent=st.why;$('#src').textContent=st.src;
+    $('#layers').innerHTML=LAYERS.map(l=>`<li class="${l===st.layer?'on':''}"${l===st.layer?' aria-current="step"':''}>${l}</li>`).join('');
+    $('#bench').innerHTML=BENCH[st.op](st,s);book(f,s,before);files(f,s,before);fitRows();
+    $('#live').textContent=st.cap;
+    if(animate){if(was)go($('main'),[{opacity:.2},{opacity:1}],{duration:320});motion(f)}
+  }
+  $$('#time button').forEach((b,j)=>{const end=START[j+1]??FRAMES.length,p=(i-START[j]+1)/(end-START[j]);b.setAttribute('aria-current',j===f.ci);b.querySelector('u').style.width=Math.max(0,Math.min(1,p))*100+'%'});
+  $('#count').textContent=`${i+1} / ${FRAMES.length}`;
+  try{if(location.hash!=='#'+c.n)history.replaceState(null,'','#'+c.n)}catch{}
+  plan()}
+
+/* ---------- 재생 ---------- */
+/** 움직임을 볼 시간과 글을 읽을 시간. 앞에서 본 설명은 짧게 센다 */
+function dwell(f){if(f.intro)return 1800+(f.c.title.length+f.c.summary.length)*READ_MS;
+  const st=f.st,text=st.cap.length+st.why.length*(f.again?.2:1),out=st.op==='out'||st.op==='file'?900:0;
+  return STEP_MS+text*READ_MS*(f.again?.7:1)+(st.op==='scan'?st.ids.length*ROW_MS:0)+out}
+function plan(){clearTimeout(timer);if(!playing)return;
+  timer=setTimeout(()=>{const f=FRAMES[i];if(i>=FRAMES.length-1||stepMode&&f.last)return play(false);show(i+1)},dwell(FRAMES[i])/SPEEDS[pace])}
+const mark=on=>{playing=on;$('#play').textContent=on?'일시 정지':'재생'};
+function play(on){mark(on);
+  if(on&&i>=FRAMES.length-1)return show(0);
+  if(on&&stepMode&&FRAMES[i].last)return show(i+1);
+  plan()}
+const manual=n=>{play(false);show(n)};
+function command(d){let n=i+d;while(n>0&&n<FRAMES.length-1&&!FRAMES[n].first&&!FRAMES[n].intro)n+=d;return n}
+$('#time').innerHTML=DATA.chapters.map((c,j)=>`<button data-j="${j}" aria-label="${c.n}단계 ${esc(c.title)}"><i><u></u></i>${c.n}. ${esc(c.title)}</button>`).join('');
+$('#time').onclick=e=>{const b=e.target.closest('button');if(b)show(START[b.dataset.j])};
+$('#play').onclick=()=>play(!playing);
+$('#prev').onclick=()=>manual(i-1);$('#next').onclick=()=>manual(i+1);
+$('#prevc').onclick=()=>manual(command(-1));
+// 화면이 하나뿐인 명령(cat, head)도 보여 준 뒤에 멈춰야 하므로 play()를 거치지 않는다
+$('#nextc').onclick=()=>{mark(true);show(command(1))};
+// 마우스로 누른 버튼에 초점이 남으면 Space와 Enter가 그 버튼을 다시 누른다
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
+$('#step').onclick=e=>{stepMode=!stepMode;e.currentTarget.setAttribute('aria-pressed',stepMode)};
+$('#speed').onclick=e=>{pace=(pace+1)%SPEEDS.length;e.currentTarget.textContent=`속도 ${SPEEDS[pace]}배`;plan()};
+$('#talk').onclick=e=>{const hide=!$('#notes').hidden;$('#notes').hidden=hide;e.currentTarget.setAttribute('aria-pressed',!hide);$('#term').scrollTop=1e6};
+$('#fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,b=e.target.closest?.('button,a');
+  if(k===' '&&!b){e.preventDefault();play(!playing)}else if(k==='Enter'&&!b)$('#nextc').click();
+  else if(k==='ArrowRight'){e.preventDefault();manual(i+1)}else if(k==='ArrowLeft'){e.preventDefault();manual(i-1)}
+  else if(k>='1'&&k<='9'&&START[k-1]!=null)manual(START[k-1])});
+const route=()=>show(START[+location.hash.slice(1)-1]??0,false);
+addEventListener('hashchange',()=>{if(+location.hash.slice(1)!==FRAMES[i].c.n)route()});
+route();
+window.player={frames:FRAMES,show:(n,a)=>{play(false);show(n,a)},play,get at(){return i},seconds:()=>FRAMES.reduce((a,f)=>a+dwell(f),0)/1000};
+}
+</script>
+</body>
+</html>
