@@ -1,0 +1,83 @@
+# 시연 재생기(demo/player)와 영상 플레이어(demo/video)를 GitHub Pages에 배포한다.
+# walkthrough.mp4는 저장소에 두지 않고 여기서 녹화한다. 화면과 소리를 만드는 파일이 그대로면 캐시에 있는 영상을 쓴다.
+# 저장소 Settings > Pages > Source가 "GitHub Actions"여야 한다.
+name: Deploy demo
+
+on:
+  push:
+    branches: [main, "ci/**"]  # ci/ 브랜치에서는 녹화까지만 확인한다
+    paths:
+      - "demo/**"
+      - "budget_app/**"
+      - "samples/**"
+      - "tests/**"
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PLAYWRIGHT_VERSION: "1.66.1"
+  NUMPY_VERSION: "2.5.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Run app tests
+        run: python -m unittest discover -s tests -t .
+      # 재생기와 영상 플레이어가 현재 코드와 시연 가이드로 만든 최신 파일인지도 여기서 확인된다.
+      - name: Run demo tests
+        run: python -m unittest discover -s demo -t .
+      # index.html에 데이터와 연출 코드가 모두 들어 있으므로 화면은 이 파일이, 소리는 나머지가 결정한다.
+      - name: Restore recorded video
+        id: video
+        uses: actions/cache@v6
+        with:
+          path: demo/video/walkthrough.mp4
+          key: video-${{ hashFiles('demo/video/index.html', 'demo/video/*.py', 'demo/video/voice/**', '.github/workflows/pages.yml') }}
+      - name: Record video
+        if: steps.video.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq ffmpeg fonts-noto-cjk
+          pip install -q "playwright==$PLAYWRIGHT_VERSION" "numpy==$NUMPY_VERSION"
+          playwright install --with-deps chromium
+          python demo/video/record_guide.py
+      # Pages는 매번 사이트 전체를 바꾸므로 mp4도 항상 넣는다. 재생기가 첫 화면이 되므로 서로 잇는 링크를 배포 위치에 맞춘다.
+      - name: Prepare site
+        run: |
+          mkdir -p _site/video
+          sed 's#\.\./video/index\.html#video/#g' demo/player/index.html > _site/index.html
+          sed 's#\.\./player/index\.html#../#g' demo/video/index.html > _site/video/index.html
+          cp demo/video/walkthrough.mp4 _site/video/
+          grep -q 'href="video/"' _site/index.html
+          grep -q 'href="../"' _site/video/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
