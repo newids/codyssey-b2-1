@@ -21,6 +21,18 @@ class BuildTests(unittest.TestCase):
     def test_saved_pages_are_up_to_date(self) -> None:
         self.assertEqual(outdated(self.pages), [], "python -m demo.build 로 다시 만드세요.")
 
+    def test_pages_link_to_each_other_and_to_repository(self) -> None:
+        pages = {path.parent.name: html for path, html in self.pages.items()}
+        links = {
+            "player": '<a href="../video/index.html">가이드 영상</a>',
+            "video": '<a href="../player/index.html">시연 재생기</a>',
+        }
+        repository = '<a class="icon" href="https://github.com/newids/codyssey-b2-1" aria-label="GitHub 저장소"'
+        for name, link in links.items():
+            with self.subTest(page=name):
+                self.assertIn(link, pages[name])
+                self.assertIn(repository, pages[name])
+
     def test_build_refuses_when_guide_and_output_differ(self) -> None:
         with mock.patch("demo.build.film_data", return_value={"matched": [28, 29]}):
             with self.assertRaisesRegex(ValueError, "1개"):
