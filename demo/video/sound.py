@@ -10,6 +10,7 @@
 
 import os
 import subprocess
+from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
@@ -41,6 +42,16 @@ MIX = {
     "요약": (1.0, 1.0, 1.0, 0.8, 0.7, 0.8),
     "완성": (1.0, 0.5, 0.7, 0.0, 0.0, 1.0),
 }
+
+
+@dataclass(frozen=True)
+class Score:
+    """영상마다 다른 음악 구성. bars: 끝말까지의 마디 수, mix: 장면별 악기 크기"""
+    bars: int
+    mix: dict
+
+
+WALKTHROUGH = Score(BARS_TO_FINALE, MIX)
 
 
 def hz(midi):
@@ -109,10 +120,10 @@ def reverb(track, rng, seconds, wet):
 
 # ---------- 배경 음악 ----------
 
-def chord_at(bar):
-    if bar >= BARS_TO_FINALE:
+def chord_at(bar, bars):
+    if bar >= bars:
         return CHORDS[0]
-    return CHORDS[3] if bar >= BARS_TO_FINALE - 1 else CHORDS[bar % 4]
+    return CHORDS[3] if bar >= bars - 1 else CHORDS[bar % 4]
 
 
 @lru_cache(maxsize=None)
@@ -131,14 +142,14 @@ def hat(rng):
     return soften(band(rng.standard_normal(int(0.06 * RATE)), 7000, 15000) * np.exp(-times(0.06) * 70), 0.001, 0.01)
 
 
-def compose(duration, finale, rng):
+def compose(duration, finale, rng, bars):
     """악기별 음표 목록을 만든다. finale: 마지막 마디가 시작하는 시각"""
-    bar_time = finale / BARS_TO_FINALE
+    bar_time = finale / bars
     beat_time = bar_time / 4
     notes = {name: [] for name in LAYERS}
     kick = kick_drum()
     for bar in range(int(np.ceil(duration / bar_time))):
-        start, (root, tones), last = bar * bar_time, chord_at(bar), bar >= BARS_TO_FINALE
+        start, (root, tones), last = bar * bar_time, chord_at(bar, bars), bar >= bars
         for i, tone in enumerate(tones):
             notes["pad"].append((start, pad_note(tone, bar_time + 1.0), 0.085, (i - 1.5) * 0.4))
         notes["bell"] += [(start + beat_time * beat, bell(tones[pick] + 24), 0.10, side)
@@ -157,20 +168,20 @@ def compose(duration, finale, rng):
     return {name: [note for note in part if note[0] < duration] for name, part in notes.items()}
 
 
-def layer_gain(layer, scenes, length):
+def layer_gain(layer, scenes, length, mix):
     """장면이 바뀔 때 악기 크기를 서서히 옮긴다."""
     index = LAYERS.index(layer)
-    points = [(0.0, MIX[scenes[0]["name"]][index])]
+    points = [(0.0, mix[scenes[0]["name"]][index])]
     for before, scene in zip(scenes, scenes[1:]):
-        points += [(scene["at"] - 0.3, MIX[before["name"]][index]), (scene["at"] + 1.2, MIX[scene["name"]][index])]
+        points += [(scene["at"] - 0.3, mix[before["name"]][index]), (scene["at"] + 1.2, mix[scene["name"]][index])]
     return np.interp(np.arange(length) / RATE, *zip(*points))
 
 
-def music(scenes, duration, finale, rng):
+def music(scenes, duration, finale, rng, score):
     length = int(duration * RATE)
-    parts = compose(duration, finale, rng)
-    dry = sum(mixdown(length, parts[name]) * layer_gain(name, scenes, length) for name in ("bass", "kick", "hat"))
-    wet = sum(mixdown(length, parts[name]) * layer_gain(name, scenes, length) for name in ("pad", "arp", "bell"))
+    parts = compose(duration, finale, rng, score.bars)
+    dry = sum(mixdown(length, parts[name]) * layer_gain(name, scenes, length, score.mix) for name in ("bass", "kick", "hat"))
+    wet = sum(mixdown(length, parts[name]) * layer_gain(name, scenes, length, score.mix) for name in ("pad", "arp", "bell"))
     return dry + reverb(wet, rng, 2.2, 0.5)
 
 
@@ -222,8 +233,8 @@ def effects(cues, duration, rng):
 
 # ---------- 나레이션과 섞기 ----------
 
-def read_clip(name):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(voiceover.VOICE_DIR, name), "-af", "highpass=f=80",
+def read_clip(folder, name):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(folder, name), "-af", "highpass=f=80",
                           "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-"], check=True, capture_output=True).stdout
     wave = np.frombuffer(raw, dtype="<f4").astype(float)
     loud = np.abs(wave) > 0.05 * np.abs(wave).max()
@@ -241,17 +252,20 @@ def duck(placed, length, depth):
     return gain
 
 
-def render(film):
-    """film: {scenes: [{name, at}], cues, duration, finale}. 음악, 효과음, 나레이션을 따로 돌려준다."""
+def render(film, placed=None, folder=voiceover.VOICE_DIR, score=WALKTHROUGH):
+    """film: {scenes: [{name, at}], cues, duration, finale}. 음악, 효과음, 나레이션을 따로 돌려준다.
+
+    placed: [(시각, 음성 정보), ...]. 없으면 walkthrough 의 대본에서 얻는다. folder: 음성 파일이 있는 폴더
+    """
     duration, rng = film["duration"], np.random.default_rng(SEED)
     length = int(duration * RATE)
-    placed = voiceover.timeline({scene["name"]: scene["at"] for scene in film["scenes"]})
+    placed = placed or voiceover.timeline({scene["name"]: scene["at"] for scene in film["scenes"]})
     t = np.arange(length) / RATE
     edges = np.minimum(1, t / FADE_IN) * np.minimum(1, (duration - t) / FADE_OUT)
     return {
-        "music": music(film["scenes"], duration, film["finale"], rng) * MUSIC_GAIN * duck(placed, length, MUSIC_DUCK) * edges,
+        "music": music(film["scenes"], duration, film["finale"], rng, score) * MUSIC_GAIN * duck(placed, length, MUSIC_DUCK) * edges,
         "effects": effects(film["cues"], duration, rng) * EFFECT_GAIN * duck(placed, length, EFFECT_DUCK),
-        "voice": mixdown(length, [(at, read_clip(clip["file"]), VOICE_GAIN * np.sqrt(2), 0) for at, clip in placed]),
+        "voice": mixdown(length, [(at, read_clip(folder, clip["file"]), VOICE_GAIN * np.sqrt(2), 0) for at, clip in placed]),
     }
 
 
@@ -266,9 +280,9 @@ def loudness(track):
     return float(log.rsplit("I:", 1)[1].split("LUFS")[0])
 
 
-def write(film, path):
-    """완성한 소리를 LOUDNESS에 맞춰 AAC로 저장한다."""
-    track = sum(render(film).values())
+def write(film, path, **options):
+    """완성한 소리를 LOUDNESS에 맞춰 AAC로 저장한다. options 는 render 와 같다."""
+    track = sum(render(film, **options).values())
     gain = LOUDNESS - loudness(track)
     level = "volume={:.2f}dB,alimiter=limit=0.8:level=false".format(gain)
     encode(track, path, ["-af", level, "-ar", str(RATE), "-c:a", "aac", "-b:a", "160k"])

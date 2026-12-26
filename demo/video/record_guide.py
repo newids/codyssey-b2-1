@@ -30,9 +30,9 @@ GRAB = """([first, count, fps]) => Array.from({length: count}, (_, i) => {
 })"""
 
 
-def open_page(playwright):
+def open_page(playwright, address=PAGE):
     page = playwright.chromium.launch().new_page()
-    page.goto(PAGE)
+    page.goto(address)
     page.evaluate("film.ready")
     if not page.evaluate("[...document.fonts].some(f => f.status === 'loaded')"):
         raise RuntimeError("글꼴을 불러오지 못했습니다. 인터넷 연결을 확인하세요.")
@@ -40,14 +40,14 @@ def open_page(playwright):
 
 
 def record(job):
-    first, last, path = job
+    first, last, path, address = job
     encoder = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", str(FPS), "-i", "-",
          "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709",
          "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
          "-threads", "2", path], stdin=subprocess.PIPE)
     with sync_playwright() as playwright:
-        page = open_page(playwright)
+        page = open_page(playwright, address)
         for start in range(first, last, BATCH):
             for frame in page.evaluate(GRAB, [start, min(BATCH, last - start), FPS]):
                 encoder.stdin.write(base64.b64decode(frame))
@@ -58,19 +58,19 @@ def record(job):
     return path
 
 
-def read_film():
+def read_film(address=PAGE):
     """소리를 만들 때 필요한 장면 시각, 효과음 목록, 길이를 읽는다."""
     with sync_playwright() as playwright:
-        page = open_page(playwright)
+        page = open_page(playwright, address)
         film = page.evaluate("({duration: film.duration, finale: film.finale, cues: film.cues, scenes: film.scenes.map(({name, at}) => ({name, at}))})")
         page.context.browser.close()
     return film
 
 
-def record_picture(total, folder):
+def record_picture(total, folder, address=PAGE):
     """구간을 나눠 녹화하고 소리 없는 영상 하나로 이어 붙인다."""
     edges = [total * i // WORKERS for i in range(WORKERS + 1)]
-    jobs = [(edges[i], edges[i + 1], os.path.join(folder, "{}.mp4".format(i))) for i in range(WORKERS)]
+    jobs = [(edges[i], edges[i + 1], os.path.join(folder, "{}.mp4".format(i)), address) for i in range(WORKERS)]
     with ProcessPoolExecutor(WORKERS) as pool:
         parts = list(pool.map(record, jobs))
     listing, picture = os.path.join(folder, "list.txt"), os.path.join(folder, "picture.mp4")
@@ -80,19 +80,23 @@ def record_picture(total, folder):
     return picture
 
 
-def main():
-    target = os.path.join(HERE, "walkthrough.mp4")
-    film = read_film()
+def make(target, address=PAGE, write_sound=sound.write, audio_only=False):
+    """address 의 화면을 녹화해 target 에 저장한다. write_sound(film, 경로)가 소리를 만든다."""
+    film = read_film(address)
     total = round(film["duration"] * FPS)
     with tempfile.TemporaryDirectory() as folder:
         # 대본이 어긋나면 오래 걸리는 녹화보다 먼저 알 수 있게 소리부터 만든다.
         audio, result = os.path.join(folder, "sound.m4a"), os.path.join(folder, "result.mp4")
-        sound.write(film, audio)
-        picture = target if "--audio" in sys.argv[1:] else record_picture(total, folder)
+        write_sound(film, audio)
+        picture = target if audio_only else record_picture(total, folder, address)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", picture, "-i", audio, "-map", "0:v", "-map", "1:a",
                         "-c", "copy", "-movflags", "+faststart", result], check=True)
         shutil.move(result, target)
     print("{} ({:,} bytes, {}프레임)".format(target, os.path.getsize(target), total))
+
+
+def main():
+    make(os.path.join(HERE, "walkthrough.mp4"), audio_only="--audio" in sys.argv[1:])
 
 
 if __name__ == "__main__":

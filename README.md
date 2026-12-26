@@ -378,14 +378,15 @@ mypy --strict budget_app      # Success: no issues found in 19 source files
 
 ## 9. 시연 재생기와 모션 그래픽
 
-웹에서 바로 보기: [시연 재생기](https://newids.github.io/codyssey-b2-1/) · [영상 플레이어](https://newids.github.io/codyssey-b2-1/video/) · [영상(mp4, 2분 3초, 한국어 나레이션)](https://newids.github.io/codyssey-b2-1/video/walkthrough.mp4)
+웹에서 바로 보기: [시연 재생기](https://newids.github.io/codyssey-b2-1/) · [영상 플레이어](https://newids.github.io/codyssey-b2-1/video/) · [영상(mp4, 2분 3초, 한국어 나레이션)](https://newids.github.io/codyssey-b2-1/video/walkthrough.mp4) · [평가 답변 영상](https://newids.github.io/codyssey-b2-1/evaluation/)([mp4, 7분 25초](https://newids.github.io/codyssey-b2-1/evaluation/evaluation.mp4))
 
 | 파일 | 내용 |
 | --- | --- |
 | [demo/player/index.html](demo/player/index.html) | 시연 가이드의 9단계를 한 단계씩 재생합니다. 터미널 출력, 저장 파일의 변화, 일을 맡은 함수, 말할 포인트, 평가항목 번호를 함께 보여 줍니다 |
 | [demo/video/index.html](demo/video/index.html) | 과제를 수행한 과정과 결과를 담은 2분짜리 모션 그래픽입니다. 이 페이지는 소리를 내지 않으며, 소리는 녹화한 `walkthrough.mp4` 에 들어갑니다 |
+| [demo/evaluation/index.html](demo/evaluation/index.html) | [평가 항목](docs/04-evaluation-checklist.md) 16개에 하나씩 답하는 영상의 플레이어입니다. 항목을 골라 볼 수 있고 답변을 글로도 읽을 수 있습니다. 주소 끝에 `#2-3` 처럼 붙이면 그 항목부터 시작합니다 |
 
-두 파일 모두 브라우저로 열면 됩니다. 데이터가 파일 안에 들어 있어 서버가 필요 없고, 글꼴만 인터넷에서 받습니다(없으면 기본 글꼴).
+세 파일 모두 브라우저로 열면 됩니다(평가 답변 영상은 내 컴퓨터에 녹화본이 없으면 웹에 있는 영상을 재생합니다). 데이터가 파일 안에 들어 있어 서버가 필요 없고, 글꼴만 인터넷에서 받습니다(없으면 기본 글꼴).
 
 재생기 조작
 
@@ -405,17 +406,21 @@ python -m demo.build                       # 재생기와 모션 그래픽 다�
 python -m unittest discover -s demo -t .   # 가이드의 기대 출력이 실제 출력과 같은지, 파일이 최신인지 확인
 python demo/video/record_guide.py          # walkthrough.mp4 녹화 (Playwright, numpy, ffmpeg 필요. 내 컴퓨터에서 확인할 때만. --audio 를 붙이면 소리만 교체)
 python demo/video/voiceover.py             # 나레이션 음성 다시 만들기 (대본을 고쳤을 때만, supertonic 필요)
+python -m demo.evaluation.build            # 평가 답변 영상의 화면과 플레이어 다시 만들기
+python -m demo.evaluation.voice            # 평가 답변 나레이션 다시 만들기 (script.py 의 대본을 고쳤을 때만)
+python -m demo.evaluation.measure          # 10만 건 시간·메모리와 mypy 결과 다시 재기 (저장·조회 코드를 고쳤을 때만)
+python -m demo.evaluation.record           # evaluation.mp4 녹화 (--audio 를 붙이면 소리만 교체)
 ```
 
-연출은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 레시피 문서 8개를 참고해 `demo/video/shots.js` 에 새로 구현했습니다.
+연출은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 레시피 문서를 참고해 `demo/video/shots.js` 와 `demo/evaluation/*.js` 에 새로 구현했습니다.
 
 영상 파일 관리
 
-- `walkthrough.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 테스트를 돌리고 영상을 녹화해 배포합니다.
+- `walkthrough.mp4` 와 `evaluation.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 테스트를 돌리고 영상을 녹화해 배포합니다.
 - 화면과 소리를 만드는 파일이 그대로면 전에 녹화한 영상을 다시 씁니다.
 - `ci/` 로 시작하는 브랜치에 푸시하면 배포하지 않고 녹화까지만 확인합니다.
 
-`walkthrough.mp4` 의 소리
+두 영상의 소리
 
 - 배경 음악과 효과음: 외부 음원 없이 `demo/video/sound.py` 가 합성합니다. 효과음 시각은 `cues.js` 가 화면 연출과 같은 값에서 계산합니다.
-- 나레이션: 공개 모델 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)으로 만든 AI 음성입니다. 대본은 `demo/video/voiceover.py` 에 있습니다.
+- 나레이션: 공개 모델 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)으로 만든 AI 음성입니다. 대본은 `demo/video/voiceover.py` 와 `demo/evaluation/script.py` 에 있습니다.

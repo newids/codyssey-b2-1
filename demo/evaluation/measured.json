@@ -1,0 +1,38 @@
+{
+ "ledger": [
+  {
+   "count": 1000,
+   "stream_kb": 87,
+   "all_kb": 592,
+   "list_s": 0.005,
+   "update_s": 0.011
+  },
+  {
+   "count": 10000,
+   "stream_kb": 53,
+   "all_kb": 5949,
+   "list_s": 0.054,
+   "update_s": 0.111
+  },
+  {
+   "count": 100000,
+   "stream_kb": 148,
+   "all_kb": 60047,
+   "list_s": 0.568,
+   "update_s": 1.266
+  }
+ ],
+ "mypy": {
+  "app": "Success: no issues found in 19 source files",
+  "wrong": [
+   [
+    "len(repository.iter_all())",
+    "Argument 1 to \"len\" has incompatible type \"Iterator[Transaction]\"; expected \"Sized\""
+   ],
+   [
+    "repository.find_by_id(\"TX-000001\").amount",
+    "Item \"None\" of \"Transaction | None\" has no attribute \"amount\""
+   ]
+  ]
+ }
+}

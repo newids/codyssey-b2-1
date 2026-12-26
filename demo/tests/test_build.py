@@ -27,10 +27,12 @@ class BuildTests(unittest.TestCase):
             "player": '<a href="../video/index.html">가이드 영상</a>',
             "video": '<a href="../player/index.html">시연 재생기</a>',
         }
+        evaluation = '<a href="../evaluation/index.html">평가 답변 영상</a>'
         repository = '<a class="icon" href="https://github.com/newids/codyssey-b2-1" aria-label="GitHub 저장소"'
         for name, link in links.items():
             with self.subTest(page=name):
                 self.assertIn(link, pages[name])
+                self.assertIn(evaluation, pages[name])
                 self.assertIn(repository, pages[name])
 
     def test_build_refuses_when_guide_and_output_differ(self) -> None:

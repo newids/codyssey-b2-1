@@ -58,6 +58,16 @@ function curve(a,b,c,d,n=36){return Array.from({length:n+1},(_,i)=>{const t=i/n,
 function strokePath(pts,p,color,lw,dash,offset=0){if(p<=0)return;const n=(pts.length-1)*p,i=Math.floor(n),part=pts.slice(0,i+1);if(i<pts.length-1)part.push([0,1].map(k=>lerp(pts[i][k],pts[i+1][k],n-i)));
  ctx.beginPath();trace(part);ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash||[]);ctx.lineDashOffset=offset;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;ctx.lineCap='butt'}
 
+/* ---------- 거래와 글자 ---------- */
+const won=n=>n.toLocaleString('ko-KR'),isIn=r=>r[2]==='income',signed=r=>(isIn(r)?'+':'-')+won(r[4]);
+/** 장부 한 줄. k는 글자 크기 배율, wide면 메모와 태그까지 그린다 */
+function ledgerRow(r,x,y,size,o={}){const u=size/2,c=o.color;text(r[0],x,y,size,c||C.mute,{mono:1});text(r[1],x+u*11,y,size,c||C.ink,{mono:1});text(r[3],x+u*23,y,size,c||C.ink,{mono:1});
+ text(signed(r),x+u*44,y,size,c||(isIn(r)?C.in:C.out),{mono:1,w:700,a:'right'});if(o.wide){text(r[5],x+u*46,y,size,c||C.ink,{mono:1});text(r[6],x+u*59,y,size,c||C.mute,{mono:1})}}
+const jsonLine=r=>JSON.stringify({id:r[0],type:r[2],date:r[1],amount:r[4],category:r[3],memo:r[5],tags:r[6]?r[6].split(','):[]}).replace(/":/g,'": ').replace(/,"/g,', "');
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+/** 한글을 자판으로 치는 순서(초성, 중성, 종성)대로 만든 중간 모습들 */
+function keystrokes(s){return[...s].reduce(({head,all},ch)=>{const c=ch.charCodeAt(0)-0xac00,jong=c%28,forms=c<0||c>11171?[ch]:[CHO[Math.floor(c/588)],String.fromCharCode(0xac00+c-jong),...(jong?[ch]:[])];return{head:head+ch,all:[...all,...forms.map(f=>head+f)]}},{head:'',all:['']}).all}
+
 /** 자리마다 숫자 띠를 굴려 from에서 to로 넘긴다 */
 function digitRoll(from,to,p,x,y,size,color){const wd=width('0',size,{mono:1,w:700}),lh=size*1.1,n=String(TOTAL).length;ctx.save();ctx.beginPath();ctx.rect(x-4,y-lh/2,wd*n+8,lh);ctx.clip();
  for(let d=0;d<n;d++){const u=10**(n-1-d),a=Math.floor(from/u)%10,step=(Math.floor(to/u)%10-a+10)%10,pos=a+step*p,i=Math.floor(pos);

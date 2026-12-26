@@ -1,16 +1,8 @@
 /* ---------- 연출 여덟 가지 ----------
  * video-shotcraft(https://github.com/Vincentwei1021/video-shotcraft, Apache-2.0)의 레시피 문서를 참고해
  * 캔버스와 이 과제의 실제 데이터에 맞게 새로 구현했다. 구역 제목의 괄호가 참고한 레시피 이름이다. */
-const won=n=>n.toLocaleString('ko-KR'),isIn=r=>r[2]==='income',signed=r=>(isIn(r)?'+':'-')+won(r[4]);
-/** 장부 한 줄. k는 글자 크기 배율, wide면 메모와 태그까지 그린다 */
-function ledgerRow(r,x,y,size,o={}){const u=size/2,c=o.color;text(r[0],x,y,size,c||C.mute,{mono:1});text(r[1],x+u*11,y,size,c||C.ink,{mono:1});text(r[3],x+u*23,y,size,c||C.ink,{mono:1});
- text(signed(r),x+u*44,y,size,c||(isIn(r)?C.in:C.out),{mono:1,w:700,a:'right'});if(o.wide){text(r[5],x+u*46,y,size,c||C.ink,{mono:1});text(r[6],x+u*59,y,size,c||C.mute,{mono:1})}}
-const jsonLine=r=>JSON.stringify({id:r[0],type:r[2],date:r[1],amount:r[4],category:r[3],memo:r[5],tags:r[6]?r[6].split(','):[]}).replace(/":/g,'": ').replace(/,"/g,', "');
 
 /* ---------- 소개: 평범한 말을 쓰다 멈추고, 지우고, 고쳐 쓴다 (typewriter-moves) ---------- */
-const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-/** 한글을 자판으로 치는 순서(초성, 중성, 종성)대로 만든 중간 모습들 */
-function keystrokes(s){return[...s].reduce(({head,all},ch)=>{const c=ch.charCodeAt(0)-0xac00,jong=c%28,forms=c<0||c>11171?[ch]:[CHO[Math.floor(c/588)],String.fromCharCode(0xac00+c-jong),...(jong?[ch]:[])];return{head:head+ch,all:[...all,...forms.map(f=>head+f)]}},{head:'',all:['']}).all}
 const PLAIN='기능이 많은',PITCH='데이터가 안전한',DRAFT=keystrokes(PLAIN),FINAL=keystrokes(PITCH);
 // 세 가지 속도: 처음 치기, 지우기, 망설임 없이 고쳐 쓰기
 const TYPE=(()=>{const a=1.3,b=a+DRAFT.length*2.6*F,c=b+22*F,d=c+PLAIN.length*2.6*F,e=d+FINAL.length*1.7*F;return{a,b,c,d,e}})();

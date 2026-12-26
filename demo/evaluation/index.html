@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>용돈 기입장 평가 답변 영상</title>
+<meta name="description" content="B2-1 나만의 용돈 기입장 평가 항목 16개에 코드와 실행 결과로 답하는 모션 그래픽 영상. 항목별로 이동하고 답변을 글로 읽을 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef6f1;--panel:#fff;--line:#b9d3c5;--ink:#10231b;--mute:#4b6358;--main:#0b6b47;--tint:#d5ecdf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 24px}
+header h1{font-size:20px;line-height:1.2;margin-right:auto}
+#links{display:flex;align-items:center;gap:4px}
+#links a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:inherit;font-weight:500;white-space:nowrap;text-underline-offset:4px}
+#links a:hover{background:var(--tint)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:0 24px 24px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+#missing{padding:12px 16px;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#chapters{display:grid;gap:12px;margin-top:16px}
+#chapters h3{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:4px}
+#chapters div div{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}
+#chapters button{min-height:44px;background:var(--panel);padding:6px 12px;text-align:left;border-color:var(--line);line-height:1.35}
+#chapters button:hover,#answer button:hover{background:var(--bg);border-color:var(--main)}
+#chapters b{font:600 15px "Nanum Gothic Coding",Menlo,Consolas,monospace;color:var(--main);margin-right:8px}
+#chapters [aria-current=true],#answer [aria-current=true]{background:var(--tint);border-color:var(--main)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;align-content:start}
+#group{color:var(--main);font-weight:600}
+#question{font-size:19px;line-height:1.45}
+#answer{display:grid;gap:4px}
+#answer button{display:block;width:100%;min-height:44px;padding:8px 12px;text-align:left}
+#basis h3{font-size:15px;color:var(--mute);font-weight:600}
+#basis a{display:inline-block;padding:4px 0;font:15px "Nanum Gothic Coding",Menlo,Consolas,monospace;color:var(--main)}
+#keys{display:flex;gap:8px}
+#keys button{flex:1;min-height:44px;font-weight:600;background:var(--tint);border-color:var(--line)}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:999px){main{grid-template-columns:minmax(0,1fr)}#film{display:contents}#chapters{order:1;margin-top:0}#missing{margin-top:0}}
+@media(max-width:620px){header,main{padding-inline:16px}header h1{width:100%}#links{margin-left:-10px}#chapters div div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>용돈 기입장 평가 답변 영상</h1><nav id="links" aria-label="관련 링크"><a href="../player/index.html">시연 재생기</a><a href="../video/index.html">가이드 영상</a><a class="icon" href="https://github.com/newids/codyssey-b2-1" aria-label="GitHub 저장소" title="GitHub 저장소"><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a></nav></header>
+<main>
+<div id="film">
+<video id="video" controls playsinline preload="metadata" aria-label="평가 항목 16개와 답변을 차례로 설명하는 영상">
+<source src="evaluation.mp4" type="video/mp4">
+<source id="online" src="https://newids.github.io/codyssey-b2-1/evaluation/evaluation.mp4" type="video/mp4">
+</video>
+<p id="missing" role="status" hidden>영상을 불러오지 못했습니다. 저장소에서 열었다면 <code>python -m demo.evaluation.record</code>로 먼저 녹화하세요. 질문과 답변은 글로 읽을 수 있습니다.</p>
+<nav id="chapters" aria-label="평가 질문으로 이동"></nav>
+</div>
+<aside aria-label="질문과 답변"><p id="group"></p><h2 id="question"></h2><ul id="answer"></ul><div id="basis"></div><div id="keys"><button id="prev">이전 질문</button><button id="next">다음 질문</button></div><p class="small">답변을 누르면 그 대목부터 재생합니다. 나레이션은 AI 합성 음성입니다.</p></aside>
+</main>
+<script>
+{
+const SCENES={"scenes":[{"id":"intro","name":"소개","group":"","question":"","q":0.0,"dur":12.205,"lines":[[0.5,"평가 항목 16개에 차례로 답합니다."],[6.7,"화면의 결과는 이 저장소의 코드를 실행해 얻은 값입니다."]],"basis":[],"start":0.0},{"id":"1-1","name":"명령 8개","group":"기능 동작","question":"add/list/search/summary/export/import/update/delete가 요구사항대로 동작하는가?","q":5.877,"dur":21.562,"lines":[[6.377,"명령 8개를 차례로 실행한 결과입니다. 모두 정상으로 끝났습니다."],[11.777,"add는 하나씩 묻고, 나머지는 옵션으로 받습니다."],[15.674,"테스트도 같은 진입점을 불러 출력과 종료 코드를 확인합니다."]],"basis":["budget_app/cli.py","budget_app/commands.py","tests/test_cli.py"],"start":12.205},{"id":"1-2","name":"재실행 후 유지","group":"기능 동작","question":"프로그램 재실행 후에도 거래/카테고리/예산 데이터가 유지되는가? (저장 파일 3개 이상)","q":4.6,"dur":20.093,"lines":[[5.1,"첫 실행에서 저장 파일 5개를 자동으로 만듭니다."],[8.914,"거래, 카테고리, 예산을 서로 다른 파일에 적습니다."],[12.544,"프로그램이 끝나도 파일은 남습니다."],[15.093,"새로 실행한 프로그램이 같은 값을 읽었습니다."]],"basis":["budget_app/config.py","budget_app/app.py","tests/test_services.py"],"start":33.767},{"id":"1-3","name":"카테고리 삭제","group":"기능 동작","question":"category add/list/remove가 정상 동작하는가? (삭제 시 사용 중인 카테고리 처리 포함)","q":5.676,"dur":25.677,"lines":[[6.176,"gym 카테고리를 추가하고 거래 2건과 반복 규칙 1건에 썼습니다."],[10.804,"쓰는 곳이 있으면 삭제를 막고, 몇 건인지 알려 줍니다."],[14.892,"대체 카테고리를 주면 규칙과 거래부터 옮깁니다."],[18.59,"카테고리는 마지막에 지웁니다. 중간에 멈춰도 갈 곳 잃은 거래가 없습니다."]],"basis":["budget_app/services.py","budget_app/recurring.py","tests/test_services.py"],"start":53.86},{"id":"1-4","name":"예산과 경고","group":"기능 동작","question":"budget set이 저장되며, summary에서 예산 사용률/초과 여부가 출력되는가?","q":5.915,"dur":28.333,"lines":[[6.415,"1월 지출은 260,000원입니다. 예산만 바꿔 요약을 세 번 실행했습니다."],[12.295,"80%보다 적게 쓰면 사용률만 나옵니다."],[15.748,"80% 이상이면 주의가 붙습니다."],[18.842,"예산을 넘으면 초과한 금액을 경고합니다."],[21.912,"같은 달을 세 번 저장해도 파일에는 마지막 예산 한 줄만 남습니다."]],"basis":["budget_app/stores.py","budget_app/models.py","budget_app/formatter.py"],"start":79.537},{"id":"1-5","name":"CSV 입출력","group":"기능 동작","question":"import/export가 명시된 CSV 스키마(UTF-8, 헤더, 컬럼)로 동작하는가?","q":6.199,"dur":26.166,"lines":[[6.699,"컬럼 6개를 상수 하나로 정해, 내보내기와 가져오기에 같이 씁니다."],[11.71,"쉼표와 따옴표가 든 메모도 한 칸으로 지켜집니다."],[15.424,"인코딩은 UTF-8입니다. 엑셀이 파일 앞에 붙이는 BOM도 읽습니다."],[20.655,"내보낸 파일을 다른 장부에 넣었더니 거래가 똑같았습니다."]],"basis":["budget_app/csv_io.py","tests/test_services.py","samples/import_sample.csv"],"start":107.87},{"id":"1-6","name":"오류 메시지","group":"기능 동작","question":"잘못된 입력/파일 오류에서 스택트레이스 없이 오류 메시지와 해결 힌트를 출력하는가?","q":6.235,"dur":24.137,"lines":[[6.735,"저장 파일의 둘째 줄을 일부러 잘랐습니다."],[9.901,"오류 처리를 떼고 실행하면 이런 스택트레이스가 나옵니다."],[14.064,"실제 프로그램은 원인과 해결 방법, 두 줄만 보여 줍니다."],[18.437,"없는 파일이나 잘못된 금액도 같은 형식으로 알려 줍니다."]],"basis":["budget_app/errors.py","budget_app/decorators.py","tests/test_cli.py"],"start":134.036},{"id":"1-7","name":"종료 코드","group":"기능 동작","question":"오류 상황에서 종료 코드가 0이 아님을 확인할 수 있는가?","q":5.901,"dur":22.049,"lines":[[6.401,"정상이면 0입니다."],[7.981,"입력이나 데이터가 잘못되면 1, 명령 형식이 틀리면 2입니다."],[12.505,"예상하지 못한 오류는 3, Ctrl+C로 멈추면 130입니다."],[17.033,"다섯 값 모두 실제 프로세스를 띄워 받은 결과입니다."]],"basis":["budget_app/errors.py","budget_app/__main__.py","tests/test_cli.py"],"start":158.173},{"id":"2-1","name":"모듈 분리","group":"구조 설명","question":"코드가 3개 이상 모듈로 분리되어 있고, 각 모듈의 책임을 \"어떻게\" 나눴는지 설명할 수 있는가?","q":5.238,"dur":27.352,"lines":[[5.738,"파일 19개를 네 계층과 공통 모듈로 나눴습니다."],[9.854,"계층 사이의 import는 위에서 아래로만 향합니다. 거꾸로 가는 것은 없습니다."],[15.619,"나눈 기준은 '무엇이 바뀔 때 어디만 고치면 되는가'입니다."],[19.717,"출력 모양을 바꿀 때는 화면 계층을, 파일을 읽고 쓰는 방식은 저장 계층을 고칩니다."]],"basis":["budget_app/app.py","docs/01-mission-guide.md","docs/03-evaluation-answers.md"],"start":180.222},{"id":"2-2","name":"클래스 책임","group":"구조 설명","question":"최소 2개 이상의 클래스에 부여한 책임 경계를 \"어떻게\" 정했는지 설명할 수 있는가?","q":4.6,"dur":24.748,"lines":[[5.1,"TransactionRepository는 거래 파일을 읽고 쓰는 일만 합니다."],[9.126,"BudgetService는 카테고리 확인, 집계, 삭제 규칙을 맡습니다."],[13.879,"경계는 '파일 형식을 아는가, 업무 규칙을 아는가'로 정했습니다."],[18.263,"서비스는 저장소를 생성자로 받아, 테스트에서 바꿔 끼울 수 있습니다."]],"basis":["budget_app/repository.py","budget_app/services.py","budget_app/app.py"],"start":207.574},{"id":"2-3","name":"안전한 수정·삭제","group":"구조 설명","question":"파일 기반 update/delete를 \"어떻게\" 안전하게 처리했는지 설명할 수 있는가?","q":5.796,"dur":31.517,"lines":[[6.296,"먼저 번호와 값을 검사합니다. 틀리면 파일을 건드리지 않습니다."],[10.957,"통과하면 임시 파일에 새로 쓰고, 원본과 한 번에 바꿉니다."],[15.202,"수정하는 도중에 프로그램을 세 번 강제로 죽여 봤습니다."],[20.202,"바꾸기 전이면 원본, 바꾼 뒤면 새 내용이 온전히 남았습니다."],[24.847,"지운 번호는 다시 쓰지 않습니다. 7번을 지우면 다음은 8번입니다."]],"basis":["budget_app/storage.py","budget_app/repository.py","tests/test_storage.py"],"start":232.322},{"id":"3-1","name":"제너레이터","group":"개념 설명","question":"list/search를 제너레이터로 스트리밍 처리한 방식을 \"어떻게\" 구현했고, \"왜\" 유리한지 설명할 수 있는가?","q":5.723,"dur":27.405,"lines":[[6.223,"함수를 불러도 아직 한 줄도 읽지 않습니다."],[9.357,"하나를 요청할 때마다 한 줄을 읽어 내보내고 멈춥니다."],[13.557,"list는 끝까지 읽지만 최신 N건만, search는 조건에 맞는 것만 들고 있습니다."],[19.474,"전부 읽으면 거래만큼 메모리가 늘지만, 스트리밍은 150KB를 넘지 않았습니다."]],"basis":["budget_app/storage.py","budget_app/services.py","tests/test_storage.py"],"start":263.839},{"id":"3-2","name":"데코레이터","group":"개념 설명","question":"데코레이터로 분리한 공통 기능이 무엇이며, \"왜\" 분리가 필요했는지 설명할 수 있는가?","q":5.217,"dur":24.438,"lines":[[5.717,"오류 처리, 실행 로그, 시간 측정을 함수 바깥으로 뺐습니다."],[10.214,"함수 안에는 가계부 코드만 남습니다."],[12.996,"명령 처리 함수는 20개입니다. 하나라도 빠뜨리면 스택트레이스가 보입니다."],[18.712,"그래서 오류 처리는 모두가 거쳐 가는 main 한 곳에 붙였습니다."]],"basis":["budget_app/decorators.py","budget_app/cli.py","budget_app/services.py"],"start":291.244},{"id":"3-3","name":"타입 힌트","group":"개념 설명","question":"타입 힌트를 적용해 얻는 이점을 실제 코드 예로 \"어떻게\" 확인했고 \"왜\" 도움이 되는지 설명할 수 있는가?","q":5.415,"dur":27.112,"lines":[[5.915,"반환 타입만 읽어도 결과를 어떻게 써야 하는지 알 수 있습니다."],[10.515,"일부러 틀리게 쓴 코드를 mypy로 검사했습니다."],[14.196,"흐름에는 len을 쓸 수 없고, 없을 수도 있는 값은 먼저 확인하라고 합니다."],[19.796,"실행하기 전에 실수를 찾습니다. 앱 코드 19개 파일은 오류가 0건입니다."]],"basis":["budget_app/repository.py","budget_app/services.py","docs/03-evaluation-answers.md"],"start":315.682},{"id":"4-1","name":"JSONL과 CSV","group":"설계 판단","question":"JSONL과 CSV 중 선택한 저장 포맷의 장단점을 비교하고, \"왜\" 그 포맷을 택했는지 근거를 말할 수 있는가?","q":5.646,"dur":27.299,"lines":[[6.146,"같은 거래를 두 형식으로 적었습니다."],[8.731,"JSONL은 숫자와 태그 목록이 그대로 남습니다. CSV는 모두 문자열입니다."],[15.007,"대신 JSONL은 엑셀로 열기 불편합니다. CSV는 바로 열립니다."],[20.413,"그래서 저장은 JSONL, 사람과 주고받는 파일은 CSV로 나눴습니다."]],"basis":["docs/03-evaluation-answers.md","docs/01-mission-guide.md","budget_app/storage.py"],"start":342.794},{"id":"4-2","name":"10만 건의 병목","group":"설계 판단","question":"거래가 10만 건으로 늘어난다면, 현재 구조에서 병목이 어디이며 \"어떻게\" 개선할지 설명할 수 있는가?","q":6.117,"dur":35.097,"lines":[[6.617,"병목은 시간입니다. 거래가 10배면 시간도 10배쯤 걸립니다."],[11.519,"list도 끝까지 읽고, update는 파일 전체를 읽어 다시 쓰기 때문입니다."],[16.796,"먼저 월별로 파일을 나눕니다. 2년 치라면 한 달 조회는 24분의 1만 읽습니다."],[23.244,"다음은 최신 거래부터 읽기, 더 커지면 SQLite입니다."],[27.618,"고칠 곳은 대부분 저장 계층입니다. 위 계층은 저장소와 맞닿은 부분만 맞춥니다."]],"basis":["docs/03-evaluation-answers.md","budget_app/repository.py","demo/evaluation/measured.json"],"start":370.093},{"id":"4-3","name":"깨진 CSV 행","group":"설계 판단","question":"import CSV에 일부 깨진 행이 섞이면, \"어떻게\" 처리해 사용자 신뢰를 지킬지 (부분 성공/롤백/리포트) 설명할 수 있는가?","q":6.415,"dur":30.432,"lines":[[6.915,"5행 중 2행이 잘못된 파일입니다. 쓰기 전에 모든 행을 먼저 검사합니다."],[13.285,"기본은 부분 성공입니다. 3건을 넣고, 뺀 행의 번호와 이유를 알려 줍니다."],[19.05,"--strict를 붙이면 하나라도 틀렸을 때 아무것도 넣지 않습니다."],[23.232,"같은 파일을 다시 넣을 때는 --skip-duplicates가 이미 있는 거래를 건너뜁니다."]],"basis":["budget_app/csv_io.py","budget_app/commands.py","tests/test_services.py"],"start":405.19},{"id":"outro","name":"마무리","group":"","question":"","q":0.0,"dur":10.127,"lines":[[0.5,"열여섯 항목 모두 코드와 실행 결과로 답했습니다."],[4.9,"궁금한 항목은 플레이어에서 골라 다시 볼 수 있습니다."]],"basis":[],"start":435.622}]}.scenes;
+const REPO='https://github.com/newids/codyssey-b2-1/blob/main/',$=id=>document.getElementById(id),video=$('video');
+const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const questions=SCENES.filter(s=>s.question),groups=[...new Set(questions.map(s=>s.id[0]))];
+let shown=-1,wanted=null;
+$('chapters').innerHTML=groups.map(g=>{const mine=questions.filter(s=>s.id[0]===g);
+  return `<div><h3>항목 ${g} ${mine[0].group}</h3><div>${mine.map(s=>`<button data-id="${s.id}" title="${esc(s.question)}"><b>${s.id}</b>${esc(s.name)}</button>`).join('')}</div></div>`}).join('');
+const chapterButtons=[...$('chapters').querySelectorAll('button')];
+/* 오른쪽의 질문, 답변, 근거 파일 */
+function describe(i){
+  if(i===shown)return;
+  shown=i;const s=SCENES[i];
+  $('group').textContent=s.question?`항목 ${s.id}`:s.name;$('question').textContent=s.question||'평가 항목 16개와 답변';
+  $('answer').innerHTML=s.lines.map(([at,line])=>`<li><button data-at="${s.start+at}">${esc(line)}</button></li>`).join('');
+  $('basis').innerHTML=s.basis.length?`<h3>근거</h3><ul>${s.basis.map(p=>`<li><a href="${REPO}${encodeURI(p)}">${esc(p)}</a></li>`).join('')}</ul>`:'';
+  chapterButtons.forEach(b=>b.setAttribute('aria-current',b.dataset.id===s.id));
+}
+function sync(){
+  const now=wanted??video.currentTime,i=Math.max(0,SCENES.findLastIndex(s=>s.start<=now+.01));describe(i);
+  const line=SCENES[i].lines.filter(l=>SCENES[i].start+l[0]<=now+.01).length-1;
+  [...$('answer').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-current',k===line));
+}
+/* 영상 정보를 아직 못 읽었으면 읽은 다음에 옮긴다 */
+function seek(at,play=true){
+  wanted=at;sync();
+  if(play)video.scrollIntoView({block:'nearest'});
+  const move=()=>{video.currentTime=at;wanted=null;if(play)video.play().catch(e=>{if(e.name!=='NotAllowedError'&&e.name!=='AbortError')throw e})};
+  video.readyState?move():video.addEventListener('loadedmetadata',move,{once:true});
+}
+const sceneOf=id=>SCENES.find(s=>s.id===id);
+const step=d=>seek(SCENES[Math.max(0,Math.min(SCENES.length-1,shown+d))].start);
+$('chapters').onclick=e=>{const b=e.target.closest('button');if(b)seek(sceneOf(b.dataset.id).start)};
+$('answer').onclick=e=>{const b=e.target.closest('button');if(b)seek(+b.dataset.at)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+video.ontimeupdate=video.onseeking=sync;
+$('online').onerror=()=>{$('missing').hidden=false};
+/* 주소 끝에 #3-2처럼 붙이면 그 질문에서 시작한다 */
+const linked=()=>{const s=sceneOf(location.hash.slice(1));if(s)seek(s.start,false)};
+addEventListener('hashchange',linked);sync();linked();
+}
+</script>
+</body>
+</html>

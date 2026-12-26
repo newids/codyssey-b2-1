@@ -2,9 +2,10 @@
 /data/
 *.tmp
 
-# 시연 폴더와 녹화 영상 (demo/video/record_guide.py 로 다시 만든다)
+# 시연 폴더와 녹화 영상 (demo/video/record_guide.py, demo.evaluation.record 로 다시 만든다)
 /demo-data/
 /demo/video/walkthrough.mp4
+/demo/evaluation/evaluation.mp4
 
 # Python
 __pycache__/
